@@ -91,11 +91,11 @@ def _call_gemini_once(api_key: str, model: str, prompt: str) -> str:
         headers={"Content-Type": "application/json"},
     )
     if resp.status_code == 429:
-        raise RuntimeError("RATE_LIMIT")
+        raise RuntimeError(f"RATE_LIMIT: {resp.text[:300]}")
     if resp.status_code == 403:
-        raise RuntimeError("FORBIDDEN")
+        raise RuntimeError(f"FORBIDDEN: {resp.text[:400]}")
     if resp.status_code >= 400:
-        raise RuntimeError(f"HTTP_{resp.status_code}: {resp.text[:200]}")
+        raise RuntimeError(f"HTTP_{resp.status_code}: {resp.text[:300]}")
     data = resp.json()
     candidates = data.get("candidates") or []
     if not candidates:
