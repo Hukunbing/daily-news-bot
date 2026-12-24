@@ -152,7 +152,7 @@ def build_report(
         notice = (
             '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;'
             'margin-bottom:12px;font-size:12.5px;color:#92400e;line-height:1.6;">'
-            f"⚠️ AI 深度分析暂不可用（{_e(reason)}），本次展示原始新闻摘要。配置 GEMINI_API_KEY 后即可恢复深度分析。</div>"
+            f"⚠️ AI 深度分析暂不可用（{_e(reason)}），本次展示原始新闻摘要。在 GitHub Secrets 配置任意免费 AI Key（推荐 ZHIPU_API_KEY）后即可自动恢复深度分析。</div>"
         )
         blocks.insert(0, ("", notice))
 
