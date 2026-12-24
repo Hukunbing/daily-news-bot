@@ -89,7 +89,27 @@ class TestAnalyzer(unittest.TestCase):
         with patch.object(analyzer, "_call_gemini_once", side_effect=side_effect):
             res, info = analyzer.analyze_all("fake-key", cat)
             self.assertEqual(len(res["ai"]), 1)
-            self.assertIn(config.GEMINI_MODELS[1], info["models"])
+            self.assertTrue(any(config.GEMINI_MODELS[1] in m for m in info["models"]))
+
+    def test_fallback_to_zhipu_when_gemini_forbidden(self):
+        """Gemini 403 时应自动切换到智谱 GLM 并成功分析。"""
+        cat = {"ai": [make_item("AI 新闻 A", "https://a.com/1")]}
+        good = '[{"title":"AI 新闻 A","fact":"事实","change":"变化","analysis":"分析","impact":"影响","opportunity_risk":"机会"}]'
+        with patch.dict(os.environ, {"ZHIPU_API_KEY": "zhipu-fake-key"}), \
+             patch.object(analyzer, "_call_gemini_once", side_effect=RuntimeError("FORBIDDEN: free tier unavailable")), \
+             patch.object(analyzer, "_call_openai_once", return_value=good) as m:
+            res, info = analyzer.analyze_all("gemini-fake-key", cat)
+            self.assertFalse(info["degraded"])
+            self.assertEqual(info["provider"], "智谱GLM")
+            self.assertEqual(len(res["ai"]), 1)
+            self.assertEqual(res["ai"][0].analysis, "分析")
+            self.assertGreaterEqual(m.call_count, 1)
+
+    def test_openai_compatible_error_classification(self):
+        resp = type("R", (), {"status_code": 403, "text": "no free tier"})()
+        with self.assertRaises(RuntimeError) as cm:
+            analyzer._check_status(resp)
+        self.assertTrue(str(cm.exception).startswith("FORBIDDEN"))
 
 
 class TestReporter(unittest.TestCase):

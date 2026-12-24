@@ -18,14 +18,40 @@ WXPUSHER_MAX_BYTES = 56000
 REQUEST_TIMEOUT = 15
 MAX_RETRIES = 3
 
-# Gemini 模型优先级：默认免费额度最高的 flash，逐个回退
-GEMINI_MODELS = [
-    m.strip()
-    for m in os.getenv(
-        "GEMINI_MODELS", "gemini-2.5-flash,gemini-2.0-flash"
-    ).split(",")
-    if m.strip()
+# 免费 AI 提供商优先级：按顺序自动切换，哪个可用用哪个，全部失败再降级为原始摘要
+# 每个 provider 只需在 GitHub Secrets 里配置对应的 key 即自动启用，无需改代码
+AI_PROVIDERS = [
+    {
+        "name": "Gemini",
+        "env": "GEMINI_API_KEY",
+        "protocol": "gemini",
+        "models": ["gemini-2.5-flash", "gemini-2.0-flash"],
+    },
+    {
+        "name": "智谱GLM",
+        "env": "ZHIPU_API_KEY",
+        "protocol": "openai",
+        "endpoint": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        "models": ["glm-4.7-flash", "glm-4-flash"],
+    },
+    {
+        "name": "硅基流动",
+        "env": "SILICONFLOW_API_KEY",
+        "protocol": "openai",
+        "endpoint": "https://api.siliconflow.cn/v1/chat/completions",
+        "models": ["Qwen/Qwen2.5-7B-Instruct", "Qwen/Qwen3-8B"],
+    },
+    {
+        "name": "OpenRouter",
+        "env": "OPENROUTER_API_KEY",
+        "protocol": "openai",
+        "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+        "models": ["qwen/qwen3-8b:free", "deepseek/deepseek-r1:free"],
+    },
 ]
+
+# 兼容旧配置：仅使用 Gemini 时的模型列表
+GEMINI_MODELS = AI_PROVIDERS[0]["models"]
 
 
 @dataclass

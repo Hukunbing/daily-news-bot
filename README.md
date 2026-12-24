@@ -15,26 +15,40 @@
 
 每条新闻包含：**新闻事实 / 核心变化 / 深度分析 / 对普通人的影响 / 机会与风险** 五个维度。
 
-## 需要的两个密钥（GitHub Secrets）
+## 需要的密钥（GitHub Secrets）
 
-在仓库页面顶部菜单 **Settings → Secrets and variables → Actions → New repository secret** 添加：
+在仓库页面顶部菜单 **Settings → Secrets and variables → Actions → New repository secret** 添加。
+
+**推送（必填，已配置好）：**
 
 | 名称 | 说明 | 状态 |
 | --- | --- | --- |
 | `WXPUSHER_SPT` | WxPusher 极简推送令牌（`SPT_` 开头） | 已配置 ✅ 无需改动 |
-| `GEMINI_API_KEY` | Google Gemini 免费 API 密钥 | 需添加（见下方） |
 
-### 如何获取免费的 GEMINI_API_KEY
+**AI 分析（四选一即可，程序按顺序自动切换，哪个能用用哪个）：**
 
-1. 打开 **https://aistudio.google.com/apikey**（Google AI Studio，需登录 Google 账号）。
-2. 点击 **「Create API key」**（创建 API 密钥），选择 **「Create API key in new project」**。
-3. 复制生成的密钥（以 `AIza` 开头）。
-4. 回到本仓库 **Settings → Secrets and variables → Actions → New repository secret**：
-   - Name 填：`GEMINI_API_KEY`
+| 优先级 | Secret 名称 | 免费平台 | 获取地址 | 特点 |
+| --- | --- | --- | --- | --- |
+| 1 | `GEMINI_API_KEY` | Google Gemini | https://aistudio.google.com/apikey | 需 Google 账号；部分账号免费层被限制 |
+| 2 | `ZHIPU_API_KEY` | 智谱 GLM | https://bigmodel.cn/ | **推荐**，国内手机号注册，`glm-4.7-flash` 官方永久免费、中文强 |
+| 3 | `SILICONFLOW_API_KEY` | 硅基流动 | https://cloud.siliconflow.cn/ | 国内可访问，有免费模型 |
+| 4 | `OPENROUTER_API_KEY` | OpenRouter | https://openrouter.ai/ | 有 `:free` 免费模型 |
+
+> 只要配好任意一个 key，程序就能生成五维度 AI 深度分析。多个都配则自动容灾：**Gemini 不可用时自动切到智谱 GLM**，全部不可用才降级为「原始新闻摘要」并提示原因。每天仅调用 8 次左右，全部在免费范围内。
+
+### 最省事：用智谱免费 GLM（推荐）
+
+如果 Gemini 提示免费层不可用，改用智谱即可，2 分钟搞定：
+
+1. 打开 **https://bigmodel.cn/**，用手机号注册并登录（控制台完成后可实名）。
+2. 左侧 **API Keys → 创建 API Key**，复制生成的密钥。
+3. 回到本仓库 **Settings → Secrets and variables → Actions → New repository secret**：
+   - Name 填：`ZHIPU_API_KEY`
    - Secret 粘贴刚才复制的密钥
    - 点 **Add secret** 保存。
+4. 到 **Actions** 手动运行一次即可验证。
 
-> 免费额度：Gemini 2.5/2.0 Flash 对个人日常使用免费且额度充足，每天只调用 8 次左右，完全在免费范围内。中国大陆本地无法直连 Google，但 **GitHub Actions 的服务器在境外，可以正常调用**，所以定时任务不受影响。
+> 中国大陆本地无法直连 Google，但 **GitHub Actions 的服务器在境外**，Gemini 本身不受本地网络影响；若 Gemini 报「free tier not available」是 Google 账号/项目侧限制，换智谱即可免费解决。
 
 ## 手动测试推送
 
